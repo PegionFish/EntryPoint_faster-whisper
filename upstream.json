@@ -1,0 +1,25 @@
+{
+  "upstream": "https",
+  "module_id": "faster-whisper",
+  "module_name": "//github.com/SYSTRAN/faster-whisper:Faster-Whisper ASR",
+  "module_version": "1.1.0",
+  "adapted_from": "https://github.com/PegionFish/EntryPoint",
+  "entrypoint_commit": "d74d40f1",
+  "synced_at": "2026-08-26",
+  "models": [
+    "base",
+    "base-en",
+    "large-v1",
+    "large-v2",
+    "large-v3",
+    "medium",
+    "medium-en",
+    "small",
+    "small-en",
+    "tiny",
+    "tiny-en"
+  ],
+  "module_ids": [
+    "faster-whisper"
+  ]
+}
