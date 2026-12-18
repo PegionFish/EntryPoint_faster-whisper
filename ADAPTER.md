@@ -3,7 +3,7 @@
 本仓库是 [EntryPoint](https://github.com/PegionFish/EntryPoint) 对上游
 [Faster-Whisper ASR](https://github.com/SYSTRAN/faster-whisper) 的适配层镜像，反向同步自主仓库。
 
-- 同步自: https://github.com/PegionFish/EntryPoint（source commit: `d74d40f1`，2026-08-26）
+- 同步自: https://github.com/PegionFish/EntryPoint（source commit: `ed280bcc`，2026-12-18）
 - GitHub 插件 repo: https://github.com/PegionFish/EntryPoint_faster-whisper
 - 上游: https://github.com/SYSTRAN/faster-whisper
 - 主仓库对应目录: modules/faster-whisper

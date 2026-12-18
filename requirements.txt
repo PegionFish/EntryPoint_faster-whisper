@@ -8,3 +8,10 @@ fastapi>=0.100.0
 uvicorn[standard]>=0.23.0
 python-multipart>=0.0.6
 faster-whisper>=1.0.0
+modelscope
+
+# av 上界（2026-12-13 实测）：faster-whisper 1.2.1 只声明 av>=11（无上界），而 av>=19 的
+# av.open() 已移除 metadata_errors 参数，真实转写会直接报
+# "open() got an unexpected keyword argument 'metadata_errors'"。
+# 固定到已端到端验证可用的版本，避免依赖重装时回退到坏版本。
+av==14.2.0

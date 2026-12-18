@@ -68,6 +68,22 @@ curl -X POST http://localhost:18001/predict/transcribe \
 | `vad_filter` | boolean | `true` | 启用 VAD 静音过滤 |
 | `condition_on_previous` | boolean | `true` | 上下文条件推理 |
 
+## 并发（N1X 吞吐：waifu2x 模式推广）
+
+- GPU 侧声明 `max_concurrent = 2`（`[compute]`），经 `[compute.env]` 注入
+  `EP_ASR_MAX_CONCURRENT=2`；EP 准入器按此封顶并发任务，适配器内并发闸
+  （`asyncio.Semaphore`）兜底——超发请求排队（`EP_ASR_QUEUE_TIMEOUT`，
+  缺省 600s），超时返回 503 `QUEUE_FULL`。
+- 槽位共享同一模型实例：转写在 `asyncio.to_thread` 中执行（事件循环不再
+  被阻塞，转写期间 `/health` 与其他槽位请求正常流转）；CT2 推理释放 GIL，
+  并发槽位的 VAD/特征提取（CPU）与 GPU 前向相互重叠。
+- **同任务扇出多请求的实例显存不重复记账**：EP 准入账本按任务计一次
+  `min_vram_mb`，两槽并发时实际驻留仍是单份权重——按平台决策「超支不
+  阻断」接受该低估；混合精度的并发请求在模型重载窗口不保证，扇出切片
+  应使用同精度。
+- 8G 级小显存卡（如 Tesla P4）建议手调回 1：`module.toml` `max_concurrent`
+  与 env 注入同步改。
+
 ## 依赖
 
 - Python >= 3.10, < 3.13

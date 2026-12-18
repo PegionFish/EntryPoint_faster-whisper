@@ -26,18 +26,24 @@ backends = ["cuda", "rocm", "cpu"]
 default_backend = "cuda"
 vram_estimate_mb = 4096
 min_vram_mb = 2048
+# 模块可支撑的并发推理数（EP 准入器按此封顶）：与 EP_ASR_MAX_CONCURRENT
+# 同口径（waifu2x 模式推广，N1X 吞吐）。GPU 侧默认 2——CT2 模型对象支持
+# 并发推理，扇出切片场景 VAD/特征提取（CPU）与 GPU 前向跨槽重叠；8G 级
+# 小显存卡可手调回 1。CPU 模式不受此限（准入不设显存闸）。
+max_concurrent = 2
 
 [compute.env]
-cuda = { CUDA_VISIBLE_DEVICES = "{device_index}" }
+cuda = { CUDA_VISIBLE_DEVICES = "{device_index}", EP_ASR_MAX_CONCURRENT = "2" }
 # HSA_OVERRIDE_GFX_VERSION 说明（2026-08-22 调研，证据见 scripts/hetero/whisper-rocm/README.md §3）：
 # gfx1100（RX 7900 XTX / RDNA3）无需设置——CTranslate2 官方 ROCm wheel（≥v4.7.1，pin v4.8.1）
 # 已把 gfx1100 编译为内置 GPU 内核。仅未收录架构才需 override（如 RDNA2 gfx1032 → "10.3.0"，
 # 且另需 CT2_CUDA_ALLOCATOR=cub_caching）。TOML inline table 内不支持注释，故说明置于键上方；
 # rocm 注入保持最小集。
-rocm = { HIP_VISIBLE_DEVICES = "{device_index}" }
+rocm = { HIP_VISIBLE_DEVICES = "{device_index}", EP_ASR_MAX_CONCURRENT = "2" }
 
 [[models]]
 id = "large-v3"
+capabilities = ["transcribe"]
 name = "Whisper Large V3 (最高精度)"
 source = "huggingface"
 repo_id = "Systran/faster-whisper-large-v3"
@@ -51,6 +57,7 @@ repo_id = "pengzhendong/faster-whisper-large-v3"
 
 [[models]]
 id = "medium"
+capabilities = ["transcribe"]
 name = "Whisper Medium (平衡)"
 source = "huggingface"
 repo_id = "Systran/faster-whisper-medium"
@@ -63,6 +70,7 @@ repo_id = "pengzhendong/faster-whisper-medium"
 
 [[models]]
 id = "small"
+capabilities = ["transcribe"]
 name = "Whisper Small (轻量)"
 source = "huggingface"
 repo_id = "Systran/faster-whisper-small"
@@ -75,75 +83,131 @@ repo_id = "pengzhendong/faster-whisper-small"
 
 [[models]]
 id = "tiny"
+capabilities = ["transcribe"]
 name = "Whisper Tiny (最小)"
 source = "huggingface"
 repo_id = "Systran/faster-whisper-tiny"
 target_dir = "faster-whisper-tiny"
 size_estimate_mb = 75
 
+# ModelScope 镜像（2026-12-13 核实）：同名 model.bin sha256 = dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1，与 HF 主源逐字节一致。
+[[models.mirrors]]
+source = "modelscope"
+repo_id = "Systran/faster-whisper-tiny"
+
 [[models]]
 id = "tiny-en"
+capabilities = ["transcribe"]
 name = "Whisper Tiny English"
 source = "huggingface"
 repo_id = "Systran/faster-whisper-tiny.en"
 target_dir = "faster-whisper-tiny.en"
 size_estimate_mb = 75
 
+# ModelScope 镜像（2026-12-13 核实）：同名 model.bin sha256 = 1a5afae06a4db91c975c9a9d78be5cc110ee4ea022ad57d55492e4550e936b2a，与 HF 主源逐字节一致。
+[[models.mirrors]]
+source = "modelscope"
+repo_id = "Systran/faster-whisper-tiny.en"
+
 [[models]]
 id = "base"
+capabilities = ["transcribe"]
 name = "Whisper Base (快速)"
 source = "huggingface"
 repo_id = "Systran/faster-whisper-base"
 target_dir = "faster-whisper-base"
 size_estimate_mb = 145
 
+# ModelScope 镜像（2026-12-13 核实）：同名 model.bin sha256 = d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9，与 HF 主源逐字节一致。
+[[models.mirrors]]
+source = "modelscope"
+repo_id = "Systran/faster-whisper-base"
+
 [[models]]
 id = "base-en"
+capabilities = ["transcribe"]
 name = "Whisper Base English"
 source = "huggingface"
 repo_id = "Systran/faster-whisper-base.en"
 target_dir = "faster-whisper-base.en"
 size_estimate_mb = 145
 
+# ModelScope 镜像（2026-12-13 核实）：同名 model.bin sha256 = 2a166925539a16005f14ff328359f9b9adb9dc4fb631bb3b227526862e93e2ef，与 HF 主源逐字节一致。
+[[models.mirrors]]
+source = "modelscope"
+repo_id = "Systran/faster-whisper-base.en"
+
 [[models]]
 id = "small-en"
+capabilities = ["transcribe"]
 name = "Whisper Small English"
 source = "huggingface"
 repo_id = "Systran/faster-whisper-small.en"
 target_dir = "faster-whisper-small.en"
 size_estimate_mb = 500
 
+# ModelScope 镜像（2026-12-13 核实）：同名 model.bin sha256 = 62b2a45b05ee59acb4a5341b33ee35e041395d378d418a18acfe4c9e768ee37a，与 HF 主源逐字节一致。
+[[models.mirrors]]
+source = "modelscope"
+repo_id = "Systran/faster-whisper-small.en"
+
 [[models]]
 id = "medium-en"
+capabilities = ["transcribe"]
 name = "Whisper Medium English"
 source = "huggingface"
 repo_id = "Systran/faster-whisper-medium.en"
 target_dir = "faster-whisper-medium.en"
 size_estimate_mb = 1500
 
+# ModelScope 镜像（2026-12-13 核实）：同名 model.bin sha256 = 11b220779aea4c6f3ce9d2549c8a95ea869ed84066864b999531ef53e594fe5b，与 HF 主源逐字节一致。
+[[models.mirrors]]
+source = "modelscope"
+repo_id = "Systran/faster-whisper-medium.en"
+
 [[models]]
 id = "large-v1"
+capabilities = ["transcribe"]
 name = "Whisper Large V1"
 source = "huggingface"
 repo_id = "Systran/faster-whisper-large-v1"
 target_dir = "faster-whisper-large-v1"
 size_estimate_mb = 3100
 
+# ModelScope 镜像（2026-12-13 核实）：同名 model.bin sha256 = a3cce8081a5414206ab09a80aa410ebf9965feef52adafeead13f4a83398b1d1，与 HF 主源逐字节一致。
+[[models.mirrors]]
+source = "modelscope"
+repo_id = "Systran/faster-whisper-large-v1"
+
 [[models]]
 id = "large-v2"
+capabilities = ["transcribe"]
 name = "Whisper Large V2"
 source = "huggingface"
 repo_id = "Systran/faster-whisper-large-v2"
 target_dir = "faster-whisper-large-v2"
 size_estimate_mb = 3100
 
+# ModelScope 镜像（2026-12-13 核实）：同名 model.bin sha256 = bf2a9746382e1aa7ffff6b3a0d137ed9edbd9670c3b87e5d35f5e85e70d0333a，与 HF 主源逐字节一致。
+[[models.mirrors]]
+source = "modelscope"
+repo_id = "Systran/faster-whisper-large-v2"
+
 [interface]
 type = "http"
 health_endpoint = "/health"
-ready_timeout_secs = 90
+# 2026-12-13 真实验证修正：90s 不够 large-v3 在纯 CPU 机器上冷启。
+# .141（Tesla P4 + CUDA 13 已弃 sm_61 → 实际只有 CPU）实测：CUDA 加载失败后
+# 回落 CPU int8 加载 large-v3 需 >124s，触发「health wait timed out」，管线
+# video-to-srt 失败；更早一次还因 fp32 加载把 31.8GB 内存顶到 OOM（内核杀掉
+# 9.3GB 的 python，systemd 判 oom-kill 并重启 daemon）。放宽到 600s：
+# 冷启慢只是慢，不该判死；真正卡死由 adapter 的加载错误快速失败兜底。
+ready_timeout_secs = 600
 
 [[interface.capabilities]]
 name = "transcribe"
+extension = "audio.transcribe"
+model_override = true
 description = "语音转文字，支持词级时间戳"
 input_type = "audio"
 output_type = "json"
